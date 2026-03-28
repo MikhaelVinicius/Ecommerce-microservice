@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # 1. Message Broker: RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management # Usa a imagem oficial com a interface de gerenciamento web
+    container_name: ecommerce-rabbitmq
+    ports:
+      - "5672:5672"   # Porta padrão para comunicação AMQP
+      - "15672:15672" # Porta para a interface web de gerenciamento
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    networks:
+      - ecommerce-network
+
+  # 2. Banco de Dados para o Serviço de Pedidos
+  db-orders:
+    image: postgres:15-alpine
+    container_name: db-orders
+    environment:
+      POSTGRES_USER: user_orders
+      POSTGRES_PASSWORD: password_orders
+      POSTGRES_DB: orders_db
+    ports:
+      - "5432:5432"
+    networks:
+      - ecommerce-network
+
+  # 3. Banco de Dados para o Serviço de Pagamentos
+  db-payments:
+    image: postgres:15-alpine
+    container_name: db-payments
+    # No docker-compose.yml
+environment:
+  - [cite_start]POSTGRES_PASSWORD=${DB_PASSWORD} [cite: 42]
+  - [cite_start]RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASS} [cite: 33]
+    ports:
+      - "5433:5432" # Mapeia a porta 5432 do container para a 5433 do host
+    networks:
+      - ecommerce-network
+
+ 
+  db-inventory:
+    image: postgres:15-alpine
+    container_name: db-inventory
+    environment:
+      POSTGRES_USER: user_inventory
+      POSTGRES_PASSWORD: password_inventory
+      POSTGRES_DB: inventory_db
+    ports:
+      - "5434:5432"
+    networks:
+      - ecommerce-network
+
+
+networks:
+  ecommerce-network:
+    driver: bridge
